@@ -86,6 +86,12 @@ else ifeq ($(BOARD), nexys_video)
 	XILINX_PART              := xc7a200tsbg484-1
 	XILINX_BOARD             := digilentinc.com:nexys_video:part0:1.1
 	CLK_PERIOD_NS            := 40
+else ifeq ($(BOARD), arty_a7_100)
+    XILINX_PART              := xc7a100tcsg324-1
+    XILINX_BOARD             := digilentinc.com:arty-a7-100:part0:1.1
+    CLK_PERIOD_NS            := 40
+    # XILINX_JTAG_PROBE_FILES  := corev_apu/fpga/src/riscv_dbg_bscane_backport/dmi_bscane_tap.sv corev_apu/fpga/src/riscv_dbg_bscane_backport/dmi_jtag.sv corev_apu/fpga/src/riscv_dbg_bscane_backport/dmi_cdc.sv
+    # DBG_BSCANE2              := 1
 else
 $(error Unknown board - please specify a supported FPGA board)
 endif
@@ -818,6 +824,10 @@ fpga-source-list:
 	@echo read_verilog -sv {$(filter-out $(fpga_filter), $(src))} 	   >> corev_apu/fpga/scripts/add_sources.tcl
 	@echo read_verilog -sv {$(fpga_src)}   >> corev_apu/fpga/scripts/add_sources.tcl
 .PHONY: fpga-source-list
+
+src/bootrom/bootrom_$(XLEN).sv:
+	$(MAKE) -C corev_apu/fpga/src/bootrom BOARD=$(BOARD) XLEN=$(XLEN) PLATFORM=$(PLATFORM) bootrom_$(XLEN).sv
+
 
 fpga: $(ariane_pkg) $(src) $(fpga_src) $(uart_src) $(dpti_src) $(src_flist) fpga-source-list
 	@echo "[FPGA] Generate Bitstream"
